@@ -1,4 +1,4 @@
-// Draws this profile: a labeled bee (about), a honeycomb (projects) and flowers (contact). Run: node build.js
+// Draws this profile: a bee (about), a honeycomb (projects) and flowers (contact). Run: node build.js
 function draw(dark) {
   const C = dark ? { fg: "#e6edf3", dim: "#6e7681", text: "#9ea7b3", key: "#ffc21a", honey: "#ffc21a", black: "#8b949e", wing: "#adbac7", wax: "#7d6010", stem: "#3fb950", petal: ["#58a6ff", "#ff7b72", "#d2a8ff", "#39c5cf"] }
                  : { fg: "#1f2328", dim: "#8c959f", text: "#59636e", key: "#9a6700", honey: "#d4980b", black: "#1f2328", wing: "#57606a", wax: "#f0c75e", stem: "#1a7f37", petal: ["#0969da", "#cf222e", "#8250df", "#1b7c83"] };
@@ -7,7 +7,7 @@ function draw(dark) {
   const rnd = () => { sd = sd + 0x6D2B79F5 | 0; let t = Math.imul(sd ^ sd >>> 15, 1 | sd); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   const R = n => [...Array(n).keys()], g = n => +n.toFixed(3), esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   const NOISE = R(ROWS).map(() => R(COLS).map(rnd));
-  const PTS = R(ROWS).map(r => R(COLS).map(c => [(c * CW + 2) / S - 83, (r * LH + 4) / S + 20]));
+  const PTS = R(ROWS).map(r => R(COLS).map(c => [(c * CW + 2) / S + 175, (r * LH + 4) / S + 20]));
   const map = fn => PTS.map((row, r) => row.map((p, c) => fn(p, r, c)));
   const grid = (rows, x, y, fs, cw, lh, at) => `<g ${at}>` + rows.map((r, i) => {
     r = (Array.isArray(r) ? r.join("") : r).trimEnd();
@@ -51,26 +51,15 @@ function draw(dark) {
     return null;
   };
   const ink = v => " .:-=+*#%@"[Math.max(1, Math.min(9, Math.trunc(v * 10)))];
-  // About me: labels pointing at the bee. Each is [name, lines, x, y, where the pointer ends].
-  const ABOUT = [["School", ["Arizona State,", "Barrett Honors"], 14, 190, 402, 205], ["Major", ["Computer Science", "+ Economics"], 14, 318, 284, 350], ["Location", ["Tempe, AZ"], 14, 446, 408, 462],
-    ["Languages", ["Python,", "TypeScript"], 971, 190, 712, 252], ["Interests", ["AI, startups,", "healthcare tech"], 971, 318, 700, 330], ["Off Hours", ["Swimming, chess,", "poker"], 971, 446, 574, 458]];
-  const DOTS = ABOUT.flatMap(([name, , x, y, tx, ty]) => {
-    const d = x < 500 ? 1 : -1, sx = x + d * (name.length * 9.6 + 12), bend = x + d * 190, len = hyp(tx - bend, ty - y + 5), out = [];
-    for (let p = sx; d * (bend - p) > 0; p += d * 8) out.push([p, y - 5]);
-    for (let q = 0; q <= len; q += 8) out.push([bend + (tx - bend) * q / len, y - 5 + (ty - y + 5) * q / len]);
-    return out;
-  });
-  // Calm air around the labels, so they stay readable.
-  const clear = (hx, hy) => {
-    const x = (hx + 83) * S + 6, y = (hy - 20) * S + 105;
-    return ABOUT.some(a => Math.abs(x - a[2]) < 172 && y > a[3] - 24 && y < a[3] + 50) || DOTS.some(p => Math.abs(p[0] - x) < 9 && Math.abs(p[1] - y) < 8);
-  };
+  // About me: rows beside the bee, joined by a breeze instead of dots.
+  const ABOUT = [["School", "Arizona State"], ["Honors", "Barrett, the Honors College"], ["Major", "Computer Science + Economics"], ["Location", "Tempe, AZ"],
+    ["Interests", "AI, startups, healthcare tech"], ["Languages", "Python, TypeScript"], ["Off Hours", "Swimming, chess, poker"]];
   // The wind: potential flow around an ellipse, by the Joukowski map.
   const mul = (p, q) => [p[0] * q[0] - p[1] * q[1], p[0] * q[1] + p[1] * q[0]];
   const div = (p, q) => { const m = q[0] ** 2 + q[1] ** 2; return [(p[0] * q[0] + p[1] * q[1]) / m, (p[1] * q[0] - p[0] * q[1]) / m]; };
   const sqrt = p => { const m = hyp(...p); return [Math.sqrt((m + p[0]) / 2), Math.sign(p[1] || 1) * Math.sqrt(Math.max(0, (m - p[0]) / 2))]; };
   const flow = (x, y, phase) => {
-    if (clear(x, y)) return " ";
+    if (x > 725 && y > 88 && y < 408) return " ";   // calm air around the list
     const a = 262, b = 122, c2 = a * a - b * b, z = [x - 445, y - 284], zz = mul(z, z);
     let w = sqrt([zz[0] - c2, zz[1]]);
     if (w[0] * z[0] + w[1] * z[1] < 0) w = [-w[0], -w[1]];
@@ -101,11 +90,10 @@ function draw(dark) {
     `class="w" fill="${C.wing}" opacity="${i ? 0 : 1}" style="animation-delay:${(i * .07 - .28).toFixed(2)}s"`)));
   P.push("</g>", grid(head("AND YET,"), 60, 12, 4.5, 2.7, 4.5, `fill="${C.fg}" font-weight="700"`), grid(head("IT FLIES."), 497, 12, 4.5, 2.7, 4.5, `fill="${C.key}" font-weight="700"`));
   const say = (x, y, fs, s, fill, at = 'text-anchor="middle"') => `<text x="${g(x)}" y="${y}" font-size="${fs}" fill="${fill}" ${at}>${esc(s)}</text>`, bold = ' font-weight="700"', mid = 'text-anchor="middle"';
-  P.push(say(492, 96, 18, "Roshan Visweswaran", C.fg, mid + bold), DOTS.map(p => say(p[0], g(p[1] + 3), 12, ".", C.fg)).join(""));
-  for (const [name, lines, x, y] of ABOUT) {
-    const at = x < 500 ? "" : 'text-anchor="end"';
-    P.push(say(x, y, 16, name, C.fg, at + bold), ...lines.map((l, j) => say(x, y + 20 + j * 18, 14, l, C.text, at)));
-  }
+  P.push(say(492, 96, 18, "Roshan Visweswaran", C.fg, mid + bold));
+  const LX = 516, N = 51, FW = 9, row = (y, n, s) => `<text xml:space="preserve" x="${LX}" y="${y}" font-size="15" textLength="${n * FW}" fill="${C.fg}">${s}</text>`;
+  P.push(row(196, 12, '<tspan font-weight="700">about roshan</tspan>'), `<path d="M${LX + 13 * FW} 191H${LX + N * FW}" stroke="${C.dim}"/>`);
+  ABOUT.forEach(([k, v], i) => P.push(row(230 + i * 32, N, `<tspan font-weight="700">${k}</tspan><tspan fill="${C.dim}"> ${"~".repeat(N - 2 - k.length - v.length)} </tspan><tspan fill="${C.text}">${esc(v)}</tspan>`)));
   P.push(say(492, 530, 14, "~ projects: click a cell ~", C.key));
   const out = {}, svg = (name, w, h, label, inner) => {
     out[name] = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${g(w)} ${h}" width="${g(w)}" height="${h}" role="img" aria-label="${esc(label)}"><style>`
@@ -114,7 +102,7 @@ function draw(dark) {
       + `.h{animation:h 6s infinite ease-in-out}@keyframes h{0%,60%,100%{fill:${C.honey}}30%{fill:${C.wax}}}.s{transform-origin:122px 135px;animation:s 5s infinite ease-in-out}@keyframes s{0%,100%{transform:rotate(-2.5deg)}50%{transform:rotate(2.5deg)}}`
       + "@media(prefers-reduced-motion:reduce){*{animation:none!important}}</style>" + inner + "</svg>";
   };
-  svg("about", 985, 545, "An ASCII bumblebee with labels about Roshan Visweswaran. And yet, it flies.", P.join(""));
+  svg("about", 985, 545, "An ASCII bumblebee beside a list of facts about Roshan Visweswaran. And yet, it flies.", P.join(""));
 
   // Projects: a honeycomb, cut into one image per cell so every cell can be its own link.
   const CELLS = [["safetrack", "SafeTrack", "Sends an SOS from places", "with no internet", "safetrack.space"], ["guardrail", "Guardrail", "Research on a small AI filter", "that protects patient data", "read the proposal"],
