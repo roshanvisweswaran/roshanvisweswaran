@@ -52,8 +52,8 @@ function draw(dark) {
   };
   const ink = v => " .:-=+*#%@"[Math.max(1, Math.min(9, Math.trunc(v * 10)))];
   // About me: rows beside the bee, joined by a breeze instead of dots.
-  const ABOUT = [["School", "Arizona State"], ["Honors", "Barrett, the Honors College"], ["Major", "Computer Science + Economics"], ["Location", "Tempe, AZ"],
-    ["Interests", "AI, startups, healthcare tech"], ["Languages", "Python, TypeScript"], ["Off Hours", "Swimming, chess, poker"]];
+  const ABOUT = [["School", "Arizona State"], ["Location", "Tempe, AZ"], ["Major", "Computer Science + Economics"],
+    ["Interests", "AI, startups, healthcare tech"], ["Languages", "Java, C++, Python, TypeScript"], ["Off Hours", "Swimming, chess, poker"]];
   // The wind: potential flow around an ellipse, by the Joukowski map.
   const mul = (p, q) => [p[0] * q[0] - p[1] * q[1], p[0] * q[1] + p[1] * q[0]];
   const div = (p, q) => { const m = q[0] ** 2 + q[1] ** 2; return [(p[0] * q[0] + p[1] * q[1]) / m, (p[1] * q[0] - p[0] * q[1]) / m]; };
@@ -92,9 +92,8 @@ function draw(dark) {
   const say = (x, y, fs, s, fill, at = 'text-anchor="middle"') => `<text x="${g(x)}" y="${y}" font-size="${fs}" fill="${fill}" ${at}>${esc(s)}</text>`, bold = ' font-weight="700"', mid = 'text-anchor="middle"';
   P.push(say(492, 96, 18, "Roshan Visweswaran", C.fg, mid + bold));
   const LX = 516, N = 51, FW = 9, row = (y, n, s) => `<text xml:space="preserve" x="${LX}" y="${y}" font-size="15" textLength="${n * FW}" fill="${C.fg}">${s}</text>`;
-  P.push(row(196, 12, '<tspan font-weight="700">about roshan</tspan>'), `<path d="M${LX + 13 * FW} 191H${LX + N * FW}" stroke="${C.dim}"/>`);
-  ABOUT.forEach(([k, v], i) => P.push(row(230 + i * 32, N, `<tspan font-weight="700">${k}</tspan><tspan fill="${C.dim}"> ${"~".repeat(N - 2 - k.length - v.length)} </tspan><tspan fill="${C.text}">${esc(v)}</tspan>`)));
-  P.push(say(492, 530, 14, "~ projects: click a cell ~", C.key));
+  P.push(row(212, 8, '<tspan font-weight="700">about me</tspan>'), `<path d="M${LX + 9 * FW} 207H${LX + N * FW}" stroke="${C.dim}"/>`);
+  ABOUT.forEach(([k, v], i) => P.push(row(246 + i * 32, N, `<tspan font-weight="700">${k}</tspan><tspan fill="${C.dim}"> ${"~".repeat(N - 2 - k.length - v.length)} </tspan><tspan fill="${C.text}">${esc(v)}</tspan>`)));
   const out = {}, svg = (name, w, h, label, inner) => {
     out[name] = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${g(w)} ${h}" width="${g(w)}" height="${h}" role="img" aria-label="${esc(label)}"><style>`
       + "text{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace;white-space:pre}.f{animation:f .88s infinite step-end}@keyframes f{0%{opacity:.7}12.5%{opacity:0}}"
@@ -102,7 +101,7 @@ function draw(dark) {
       + `.h{animation:h 6s infinite ease-in-out}@keyframes h{0%,60%,100%{fill:${C.honey}}30%{fill:${C.wax}}}.s{transform-origin:122px 135px;animation:s 5s infinite ease-in-out}@keyframes s{0%,100%{transform:rotate(-2.5deg)}50%{transform:rotate(2.5deg)}}`
       + "@media(prefers-reduced-motion:reduce){*{animation:none!important}}</style>" + inner + "</svg>";
   };
-  svg("about", 985, 545, "An ASCII bumblebee beside a list of facts about Roshan Visweswaran. And yet, it flies.", P.join(""));
+  svg("about", 985, 505, "An ASCII bumblebee beside a list of facts about Roshan Visweswaran. And yet, it flies.", P.join(""));
 
   // Projects: a honeycomb, cut into one image per cell so every cell can be its own link.
   const CELLS = [["safetrack", "SafeTrack", "Sends an SOS from places", "with no internet", "safetrack.space"], ["guardrail", "Guardrail", "Research on a small AI filter", "that protects patient data", "read the proposal"],
