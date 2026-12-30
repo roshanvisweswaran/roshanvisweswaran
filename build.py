@@ -225,7 +225,7 @@ def meadow(total, weeks):
             g[rows - 3 - h][c] = "*"
     say = f"{total} contribution{'s' * (total != 1)} in the last year. Each week I commit, one grows."
     body = (f'<text x="36" y="46" font-size="18" font-weight="700">{say}</text>'
-            f'<text x="{W - 36}" y="46" font-size="13" text-anchor="end">{date.today():%b %-d, %Y}</text>'
+            f'<text x="36" y="70" font-size="14">as of {date.today():%b %-d, %Y}</text>'
             + grid(g, 36, 50, 10, 6, 10, attrs='font-weight="700"'))
     return svg(200, HONEY, body, f"text{{fill:{INK}}}", say)
 
