@@ -1,7 +1,7 @@
 <a href="https://www.visweswaran.com">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/roshanvisweswaran/roshanvisweswaran/main/dark_mode.svg">
-    <img width="100%" alt="An ASCII bumblebee beside a profile card. And yet, it flies. Roshan Visweswaran, computer science and economics at Arizona State." src="https://raw.githubusercontent.com/roshanvisweswaran/roshanvisweswaran/main/light_mode.svg">
+    <img width="100%" alt="An ASCII bumblebee above a honeycomb of projects and facts. And yet, it flies. Roshan Visweswaran, computer science and economics at Arizona State." src="https://raw.githubusercontent.com/roshanvisweswaran/roshanvisweswaran/main/light_mode.svg">
   </picture>
 </a>
 
