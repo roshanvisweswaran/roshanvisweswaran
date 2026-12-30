@@ -4,7 +4,6 @@ The background is real potential flow around an ellipse. Each character
 follows the local direction of the wind.
 """
 import json, math, os, random, urllib.request
-from datetime import date
 from html import escape
 
 USER = "roshanvisweswaran"
@@ -199,14 +198,14 @@ def flight(i, name, doubt, answer, tag):
 
 
 def contributions():
-    q = '{user(login:"%s"){contributionsCollection{contributionCalendar{totalContributions weeks{contributionDays{contributionCount}}}}}}' % USER
+    q = '{user(login:"%s"){contributionsCollection{contributionCalendar{weeks{contributionDays{contributionCount}}}}}}' % USER
     req = urllib.request.Request("https://api.github.com/graphql", json.dumps({"query": q}).encode(),
                                  {"Authorization": "bearer " + os.environ["GITHUB_TOKEN"]})
     cal = json.load(urllib.request.urlopen(req))["data"]["user"]["contributionsCollection"]["contributionCalendar"]
-    return cal["totalContributions"], [sum(d["contributionCount"] for d in w["contributionDays"]) for w in cal["weeks"]]
+    return [sum(d["contributionCount"] for d in w["contributionDays"]) for w in cal["weeks"]]
 
 
-def meadow(total, weeks):
+def meadow(weeks):
     """One stem per week. The more I commit, the taller it grows."""
     weeks, cols, rows = weeks[-52:], 128, 13
     g = [[" "] * cols for _ in range(rows)]
@@ -223,16 +222,15 @@ def meadow(total, weeks):
             for dc, ch in ((-1, "("), (0, "@"), (1, ")")):
                 g[rows - 2 - h][c + dc] = ch
             g[rows - 3 - h][c] = "*"
-    say = f"{total} contribution{'s' * (total != 1)} in the last year. Each week I commit, one grows."
+    say = "Each week I commit, one grows."
     body = (f'<text x="36" y="46" font-size="18" font-weight="700">{say}</text>'
-            f'<text x="36" y="70" font-size="14">as of {date.today():%b %-d, %Y}</text>'
             + grid(g, 36, 50, 10, 6, 10, attrs='font-weight="700"'))
     return svg(200, HONEY, body, f"text{{fill:{INK}}}", say)
 
 
 if __name__ == "__main__":
     os.makedirs("art", exist_ok=True)
-    files = {"bee": hero(), "meadow": meadow(*contributions())}
+    files = {"bee": hero(), "meadow": meadow(contributions())}
     files.update({slug: flight(i, *rest) for i, (slug, *rest) in enumerate(FLIGHTS)})
     for name, data in files.items():
         with open(f"art/{name}.svg", "w") as fh:
