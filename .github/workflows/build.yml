@@ -1,0 +1,24 @@
+name: draw the bee
+
+on:
+  push:
+    branches: [main]
+    paths: [build.py]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  draw:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: python3 build.py
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add art
+          git diff --cached --quiet || (git commit -m "Redraw the bee" && git push)
