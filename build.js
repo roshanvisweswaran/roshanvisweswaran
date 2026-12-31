@@ -104,7 +104,7 @@ function draw(dark) {
   svg("about", 985, 505, "An ASCII bumblebee beside a list of facts about Roshan Visweswaran. And yet, it flies.", P.join(""));
 
   // Projects: a honeycomb, cut into one image per cell so every cell can be its own link.
-  const CELLS = [["safetrack", "SafeTrack", "Sends an SOS from places", "with no internet", "safetrack.space"], ["guardrail", "Guardrail", "Research on a small AI filter", "that protects patient data", "read the proposal"],
+  const CELLS = [["safetrack", "SafeTrack", "Sends an SOS from places", "with no internet", "safetrack.space"], ["guardrail", "AI Research", "Building a small guardrail", "that protects patient data", "read the proposal"],
     ["gpu-passport", "GPU Passport", "A health record for used GPUs,", "so buyers can trust them", "see the pitch"], ["within-reach", "Within Reach", "Spots a collapse on camera", "and sends the nearest helper", "see it on devpost"],
     ["prequel", "Prequel", "AI agents settle the agenda", "before the meeting starts", "see it on devpost"]];
   const U = 5.8, wax = R(35).map(() => Array(169).fill(" ")), honey = wax.map(r => [...r]);
